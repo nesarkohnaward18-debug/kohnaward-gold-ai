@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>کوهنورد گولد ای آی سیگنال</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--line:#26354d;--txt:#edf3ff;--muted:#9aabc4;--gold:#e7b84b;--green:#22c58b;--red:#ff6678;--blue:#72a7ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#111d30);color:var(--txt);font-family:Tahoma,Arial,sans-serif;line-height:1.7}
+main{max-width:900px;margin:auto;padding:18px}.head{text-align:center;padding:18px 8px}.logo{font-size:30px;color:var(--gold);font-weight:800}.sub{color:var(--muted);font-size:13px}
+.card{background:rgba(18,29,48,.96);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #0003}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+button,.filebtn{background:#263b5a;color:white;border:0;border-radius:10px;padding:12px 15px;font-size:14px;cursor:pointer;font-weight:bold}
+button.primary{background:var(--gold);color:#171717}button:disabled{opacity:.5}
+input,select{background:#0b1423;border:1px solid var(--line);color:var(--txt);padding:11px;border-radius:9px;width:100%}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}
+.signal{text-align:center;padding:22px}.signal .big{font-size:28px;font-weight:900}.wait{color:var(--gold)}.buy{color:var(--green)}.sell{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}
+.metric{background:#0b1423;border:1px solid var(--line);border-radius:11px;padding:10px}.metric small{display:block;color:var(--muted);font-size:11px}.metric b{font-size:17px}
+.note{color:var(--muted);font-size:12px}.status{font-size:13px;color:var(--blue)}.good{color:var(--green)}.bad{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:13px}td{padding:7px;border-bottom:1px solid var(--line)}td:last-child{font-weight:bold}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+#csv{display:none}.tag{display:inline-block;background:#26354d;padding:3px 8px;border-radius:20px;font-size:11px;color:#cbd8eb}
+</style></head>
+<body><main>
+<header class="head"><div class="logo">KOHNAWARD</div><div style="font-size:20px;font-weight:bold">گولد ای آی سیگنال</div><div class="sub">تحلیل کندل‌ها و اندیکاتورهای طلا — فقط XAUUSD / GOLD</div></header>
+<section class="card">
+ <div class="row">
+  <div><label>تایم‌فریم تحلیل</label><select id="tf"><option value="15m">۱۵ دقیقه (M15)</option><option value="1h">یک ساعت (H1)</option></select></div>
+  <div><label>منبع داده</label><select id="source"><option value="biquote">کندل‌های طلا (Biquote API)</option><option value="csv">فایل کندل CSV من</option></select></div>
+ </div>
+ <div class="row" style="margin-top:12px"><button class="primary" id="load">دریافت کندل و تحلیل خودکار</button><button id="choose">بارگذاری فایل CSV</button><input id="csv" type="file" accept=".csv,text/csv"></div>
+ <p id="status" class="status">برای شروع، دریافت کندل را بزنید. اتصال به منبع عمومی به اینترنت نیاز دارد.</p>
+ <p class="note">CSV باید ستون‌های time, open, high, low, close داشته باشد. بهتر است حداقل ۶۰ کندل داشته باشد.</p>
+</section>
+<section class="card signal"><div class="tag" id="tfLabel">M15</div><div class="big wait" id="signal">منتظر دریافت اطلاعات</div><div id="reason" class="note">تا دریافت کندل‌های کافی، هیچ سیگنالی صادر نمی‌شود.</div></section>
+<section class="card"><h3 style="margin-top:0">قیمت و وضعیت کندل</h3><div class="grid">
+ <div class="metric"><small>آخرین قیمت بسته‌شدن</small><b id="price">—</b></div>
+ <div class="metric"><small>تعداد کندل</small><b id="count">—</b></div>
+ <div class="metric"><small>آخرین کندل</small><b id="candle">—</b></div>
+ <div class="metric"><small>آخرین بروزرسانی</small><b id="updated">—</b></div>
+</div></section>
+<section class="card"><h3 style="margin-top:0">اندیکاتورها</h3><div class="grid">
+ <div class="metric"><small>EMA 20</small><b id="ema20">—</b></div><div class="metric"><small>EMA 50</small><b id="ema50">—</b></div>
+ <div class="metric"><small>RSI 14</small><b id="rsi">—</b></div><div class="metric"><small>MACD</small><b id="macd">—</b></div>
+ <div class="metric"><small>ATR 14</small><b id="atr">—</b></div><div class="metric"><small>ADX 14</small><b id="adx">—</b></div>
+</div></section>
+<section class="card"><h3 style="margin-top:0">بررسی شرایط بازار</h3><table id="checks"><tr><td>روند EMA</td><td>—</td></tr><tr><td>قدرت RSI</td><td>—</td></tr><tr><td>جهت MACD</td><td>—</td></tr><tr><td>کندل آخر</td><td>—</td></tr><tr><td>قدرت روند ADX</td><td>—</td></tr></table></section>
+<section class="card"><b>روش کار و محدودیت‌ها</b><p class="note">این برنامه EMA20/50، RSI14، MACD، ATR، ADX و الگوهای ساده کندلی مثل Engulfing و Hammer را محاسبه می‌کند. سیگنال فقط وقتی نمایش داده می‌شود که چند شرط هم‌جهت باشند؛ در حالت مبهم نتیجه «صبر کنید» است.</p><p class="note">منبع کندل این نسخه Biquote است؛ اگر سرویس در دسترس نباشد یا اینترنت محدود باشد، دریافت کندل انجام نمی‌شود. در آن صورت فایل CSV کندل‌ها را از پلتفرم معتبر وارد کنید. قیمت عمومی ممکن است با نرخ اختصاصی XM GOLD# فرق داشته باشد. این برنامه معامله باز نمی‌کند و سود را تضمین نمی‌کند.</p></section>
+<footer>کوهنورد گولد ای آی سیگنال | ابزار کمکی تحلیل، نه توصیه قطعی سرمایه‌گذاری</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id); let candles=[];
+const fmt=n=>Number.isFinite(n)?n.toFixed(2):'—';
+function ema(a,p){let k=2/(p+1),e=a[0];let out=[e];for(let i=1;i<a.length;i++){e=a[i]*k+e*(1-k);out.push(e)}return out}
+function rsi(a,p=14){if(a.length<=p)return NaN;let g=0,l=0;for(let i=1;i<=p;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}g/=p;l/=p;for(let i=p+1;i<a.length;i++){let d=a[i]-a[i-1];g=(g*(p-1)+Math.max(d,0))/p;l=(l*(p-1)+Math.max(-d,0))/p}return l===0?100:100-100/(1+g/l)}
+function calc(c){
+ let cl=c.map(x=>x.close),e20=ema(cl,20),e50=ema(cl,50),R=rsi(cl);
+ let mfast=ema(cl,12),mslow=ema(cl,26),ml=mfast.map((v,i)=>v-mslow[i]),macdSignalLine=ema(ml.slice(25),9),macd=ml.at(-1),signal=macdSignalLine.at(-1);
+ let trs=[],pdm=[],mdm=[];for(let i=1;i<c.length;i++){let x=c[i],p=c[i-1];trs.push(Math.max(x.high-x.low,Math.abs(x.high-p.close),Math.abs(x.low-p.close)));let up=x.high-p.high,dn=p.low-x.low;pdm.push(up>dn&&up>0?up:0);mdm.push(dn>up&&dn>0?dn:0)}
+ let atr=trs.slice(-14).reduce((a,b)=>a+b,0)/Math.min(14,trs.length);
+ let tr=trs.slice(-14).reduce((a,b)=>a+b,0),plus=100*pdm.slice(-14).reduce((a,b)=>a+b,0)/(tr||1),minus=100*mdm.slice(-14).reduce((a,b)=>a+b,0)/(tr||1),adx=100*Math.abs(plus-minus)/((plus+minus)||1);
+ let x=c.at(-1),p=c.at(-2),prev=c.at(-3);
+ let bullish=x.close>x.open,bearish=x.close<x.open;
+ let bullEng=p.close<p.open&&x.close>x.open&&x.close>=p.open&&x.open<=p.close;
+ let bearEng=p.close>p.open&&x.close<x.open&&x.close<=p.open&&x.open>=p.close;
+ let body=Math.abs(x.close-x.open),lower=Math.min(x.open,x.close)-x.low,upper=x.high-Math.max(x.open,x.close);
+ let hammer=lower>body*2&&upper<body,shoot=upper>body*2&&lower<body;
+ let upTrend=e20.at(-1)>e50.at(-1)&&x.close>e20.at(-1),downTrend=e20.at(-1)<e50.at(-1)&&x.close<e20.at(-1);
+ let buy=upTrend&&R>50&&macd>signal&&macd>0&&adx>18&&(bullEng||hammer||bullish);
+ let sell=downTrend&&R<50&&macd<signal&&macd<0&&adx>18&&(bearEng||shoot||bearish);
+ let sig=buy?'BUY':sell?'SELL':'WAIT';
+ let why=buy?'روند صعودی، مومنتوم مثبت و کندل تأییدی دیده شد.':sell?'روند نزولی، مومنتوم منفی و کندل تأییدی دیده شد.':'شرایط خرید و فروش هم‌زمان و کامل نیست؛ منتظر بمانید.';
+ return {x,e20:e20.at(-1),e50:e50.at(-1),R,macd,signal,atr,adx,sig,why,bullEng,bearEng,hammer,shoot,bullish,bearish,upTrend,downTrend};
+}
+function render(c,source){
+ candles=c;if(c.length<60){setStatus('کندل کافی نیست؛ حداقل ۶۰ کندل لازم است.',true);return}
+ let d=calc(c);$('signal').textContent=d.sig==='BUY'?'مناسب برای خرید':d.sig==='SELL'?'مناسب برای فروش':'صبر کنید';$('signal').className='big '+(d.sig==='BUY'?'buy':d.sig==='SELL'?'sell':'wait');$('reason').textContent=d.why;
+ $('price').textContent=fmt(d.x.close);$('count').textContent=c.length;$('candle').textContent=d.bullish?'صعودی':d.bearish?'نزولی':'دوجی';$('updated').textContent=new Date().toLocaleTimeString('fa-AF');
+ $('ema20').textContent=fmt(d.e20);$('ema50').textContent=fmt(d.e50);$('rsi').textContent=fmt(d.R);$('macd').textContent=fmt(d.macd);$('atr').textContent=fmt(d.atr);$('adx').textContent=fmt(d.adx);
+ const rows=[['روند EMA',d.upTrend?'صعودی':d.downTrend?'نزولی':'نامشخص'],['قدرت RSI',d.R>55?'مثبت':d.R<45?'منفی':'خنثی'],['جهت MACD',d.macd>d.signal?'صعودی':'نزولی'],['کندل آخر',d.bullEng?'Bullish Engulfing':d.bearEng?'Bearish Engulfing':d.hammer?'Hammer':d.shoot?'Shooting Star':d.bullish?'صعودی ساده':d.bearish?'نزولی ساده':'دوجی'],['قدرت روند ADX',d.adx>25?'قوی':d.adx>18?'متوسط':'ضعیف']];
+ $('checks').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+ setStatus('تحلیل انجام شد. منبع: '+source+' | زمان: '+new Date().toLocaleString('fa-AF'));
+}
+function setStatus(s,bad=false){$('status').textContent=s;$('status').className='status '+(bad?'bad':'good')}
+async function loadMarketData(){
+ let tf=$('tf').value,interval=tf==='15m'?'15m':'1h',limit=tf==='15m'?180:150;
+ const url=`https://biquote.io/api/XAUUSD/ohlc?interval=${interval}&limit=${limit}`;
+ setStatus('در حال اتصال به منبع کندل طلا و دریافت اطلاعات...');
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+ let res;
+ try { res=await fetch(url,{method:'GET',headers:{'Accept':'application/json'},cache:'no-store',signal:controller.signal}); }
+ finally { clearTimeout(timer); }
+ if(!res.ok) throw Error('سرور کندل پاسخ HTTP '+res.status+' داد.');
+ const data=await res.json();
+ if(!data || !Array.isArray(data.bars)) throw Error('ساختار اطلاعات کندل معتبر نیست.');
+ const out=data.bars
+   .filter(b=>!b.isOpen)
+   .map(b=>({time:b.openTime,open:Number(b.open),high:Number(b.high),low:Number(b.low),close:Number(b.close)}))
+   .filter(x=>[x.open,x.high,x.low,x.close].every(Number.isFinite))
+   .reverse();
+ if(out.length<60) throw Error('فقط '+out.length+' کندل بسته دریافت شد؛ حداقل ۶۰ کندل لازم است.');
+ render(out,'Biquote — XAUUSD');
+}
+function parseCSV(txt){
+ let lines=txt.trim().split(/\r?\n/).filter(Boolean),headers=lines.shift().split(/[;,]/).map(s=>s.trim().toLowerCase());
+ let ix=k=>headers.indexOf(k);for(let k of ['open','high','low','close'])if(ix(k)<0)throw Error('ستون '+k+' در CSV پیدا نشد');
+ return lines.map(line=>{let a=line.split(/[;,]/);return {time:a[ix('time')]||'',open:+a[ix('open')],high:+a[ix('high')],low:+a[ix('low')],close:+a[ix('close')]}}).filter(x=>[x.open,x.high,x.low,x.close].every(Number.isFinite));
+}
+$('load').onclick=async()=>{try{if($('source').value==='csv'){$('csv').click();return}await loadMarketData()}catch(e){setStatus('دریافت کندل ناموفق شد: '+(e.name==='AbortError'?'زمان اتصال تمام شد':e.message)+' . اینترنت را بررسی کن و دوباره امتحان کن.',true)}};
+$('choose').onclick=()=>$('csv').click();
+$('csv').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let c=parseCSV(await f.text());render(c,'فایل CSV')}catch(err){setStatus('خطا در فایل: '+err.message,true)}};
+$('tf').onchange=()=>$('tfLabel').textContent=$('tf').value.toUpperCase();
+</script></body></html>
